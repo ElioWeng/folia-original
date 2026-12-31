@@ -6,17 +6,24 @@ permissions:
 jobs:
   ios:
     runs-on: macos-15
-    defaults:
-      run:
-        working-directory: packaging/app-shell-original
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Build upstream web
+        run: |
+          npm ci --no-audit --no-fund
+          ELECTRON=true npm run build
+          rm -rf packaging/app-shell-original/www
+          cp -R dist packaging/app-shell-original/www
+          ls packaging/app-shell-original/www | head
       - run: npm install --no-audit --no-fund
+        working-directory: packaging/app-shell-original
       - run: npx cap add ios
+        working-directory: packaging/app-shell-original
       - name: Set version and icon
+        working-directory: packaging/app-shell-original
         run: |
           sed -i '' "s/MARKETING_VERSION = [^;]*/MARKETING_VERSION = 0.8.6/g" ios/App/App.xcodeproj/project.pbxproj
           python3 -m pip install -q --break-system-packages pillow
@@ -26,7 +33,9 @@ jobs:
           im.resize((1024,1024)).save('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png')
           PY
       - run: npx cap sync ios
+        working-directory: packaging/app-shell-original
       - name: Build unsigned IPA
+        working-directory: packaging/app-shell-original
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
           APP_PATH=$(find ios/build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)

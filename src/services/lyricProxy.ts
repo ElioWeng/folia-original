@@ -22,7 +22,7 @@ type LyricProxyBridge = NonNullable<Window['electron']>['fetchLyricProxy'];
 
 /** The relay's address on the web for one target URL. */
 export const lyricProxyWebUrl = (targetUrl: string): string => (
-    `/api/lyric-proxy?url=${encodeURIComponent(targetUrl)}`
+    `https://foliamusic.dpdns.org/api/lyric-proxy?url=${encodeURIComponent(targetUrl)}`
 );
 
 /**

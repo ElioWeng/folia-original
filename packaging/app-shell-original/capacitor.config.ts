@@ -5,6 +5,6 @@ const config: CapacitorConfig = {
   webDir: 'www',
   backgroundColor: '#0b0b10',
   ios: { contentInset: 'never', limitsNavigationsToAppBoundDomains: false },
-  server: { url: 'https://folia-original.vercel.app/', cleartext: false },
+  plugins: { CapacitorHttp: { enabled: true } },
 };
 export default config;
